@@ -1,0 +1,90 @@
+package com.develimz.gerenciamento_dispensa.entities;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
+public class Item {
+	
+	private long id;
+	private String name;
+	private LocalDate prazoValidade;
+	private String unidadeMedida;
+	private Estoque estoque;
+	
+	public Item() {
+		super();
+	}
+
+	public Item(long id, String name, LocalDate prazoValidade, String unidadeMedida, int quantidadeMin, int quantidade) {
+		if (diasParaData(prazoValidade) <= 0)
+			throw new IllegalArgumentException("O prazo de validade informado já expirou.");
+		if (quantidadeMin < 0)
+			throw new IllegalArgumentException("A quantidade mínima não pode ser negativa.");
+		if (quantidade <= 0)
+			throw new IllegalArgumentException("A quantidade inicial de um produto não pode ser zero.");
+		
+		this.id = id;
+		this.name = name;
+		this.prazoValidade = prazoValidade;
+		this.unidadeMedida = unidadeMedida;
+		this.estoque = new Estoque(quantidadeMin, quantidade);
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+	public LocalDate getPrazoValidade() {
+		return prazoValidade;
+	}
+
+	public void setPrazoValidade(LocalDate prazoValidade) {
+		this.prazoValidade = prazoValidade;
+	}
+
+	public long getId() {
+		return id;
+	}
+
+	public String getUnidadeMedida() {
+		return unidadeMedida;
+	}
+	
+	public long getDiasParaExpirar() {
+		return diasParaData(prazoValidade);
+	}
+	
+	public boolean estaExpirado() {
+		return getDiasParaExpirar() >= 0;
+	}
+	
+	public boolean estaAcabando() {
+		return estoque.getQuantidadeAtual() - estoque.getQuantidadeMinima() > 0;
+	}
+	
+	public int getQuantidade() {
+		return estoque.getQuantidadeAtual();
+	}
+	
+	public int getQuantidadeMinima() {
+		return estoque.getQuantidadeMinima();
+	}
+	
+	public void adicionarUnidades(int quantidade) {
+		estoque.adicionarUnidades(quantidade);
+	}
+	
+	public void removerUnidades(int quantidade) {
+		estoque.removerUnidades(quantidade);
+	}
+	
+	private long diasParaData(LocalDate data) {
+		LocalDate today = LocalDate.now();
+		return ChronoUnit.DAYS.between(today, data);
+	}
+	
+}
