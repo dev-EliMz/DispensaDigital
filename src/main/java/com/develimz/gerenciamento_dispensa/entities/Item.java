@@ -10,12 +10,9 @@ public class Item {
 	private LocalDate prazoValidade;
 	private String unidadeMedida;
 	private Estoque estoque;
-	
-	public Item() {
-		super();
-	}
+	private Categoria categoria;
 
-	public Item(long id, String name, LocalDate prazoValidade, String unidadeMedida, int quantidadeMin, int quantidade) {
+	public Item(long id, String name, LocalDate prazoValidade, String unidadeMedida, int quantidadeMin, int quantidade, Categoria categoria) {
 		if (diasParaData(prazoValidade) <= 0)
 			throw new IllegalArgumentException("O prazo de validade informado já expirou.");
 		if (quantidadeMin < 0)
@@ -28,6 +25,7 @@ public class Item {
 		this.prazoValidade = prazoValidade;
 		this.unidadeMedida = unidadeMedida;
 		this.estoque = new Estoque(quantidadeMin, quantidade);
+		this.categoria = categoria;
 	}
 
 	public String getName() {
@@ -59,11 +57,12 @@ public class Item {
 	}
 	
 	public boolean estaExpirado() {
-		return getDiasParaExpirar() >= 0;
+	    return prazoValidade.isBefore(LocalDate.now());
 	}
 	
 	public boolean estaAcabando() {
-		return estoque.getQuantidadeAtual() - estoque.getQuantidadeMinima() > 0;
+	    return estoque.getQuantidadeAtual()
+	        <= estoque.getQuantidadeMinima();
 	}
 	
 	public int getQuantidade() {
@@ -80,6 +79,14 @@ public class Item {
 	
 	public void removerUnidades(int quantidade) {
 		estoque.removerUnidades(quantidade);
+	}
+	
+	public Categoria getCategoria() {
+		return categoria;
+	}
+	
+	public void setCategoria(Categoria categoria) {
+		this.categoria = categoria;
 	}
 	
 	private long diasParaData(LocalDate data) {
