@@ -4,13 +4,13 @@ public class Estoque {
 
 	private int quantidadeMinima;
 	private int quantidadeAtual;
-	
-	public Estoque() {
-		super();
-	}
 
 	public Estoque(int quantidadeMinima, int quantidadeAtual) {
-		super();
+		if (quantidadeMinima < 0)
+			throw new IllegalArgumentException("A quantidade mínima não pode ser menor que zero.");
+		if (quantidadeAtual <= 0) 
+			throw new IllegalArgumentException("A quantidade inicial do item não pode ser zero.");
+		
 		this.quantidadeMinima = quantidadeMinima;
 		this.quantidadeAtual = quantidadeAtual;
 	}
@@ -20,16 +20,14 @@ public class Estoque {
 	}
 
 	public void setQuantidadeMinima(int quantidadeMinima) {
+		if (quantidadeMinima < 0)
+			throw new IllegalArgumentException("A quantidade mínima não pode ser menor que zero.");
 		this.quantidadeMinima = quantidadeMinima;
 	}
 
 	public int getQuantidadeAtual() {
 		return quantidadeAtual;
 	}
-
-	public void setQuantidadeAtual(int quantidadeAtual) {
-		this.quantidadeAtual = quantidadeAtual;
-	} 
 	
 	public void adicionarUnidades(int quantidade) {
 		if (quantidade <= 0) throw new IllegalArgumentException("A quantidade adicionada ao estoque não pode ser zero ou negativa.");
