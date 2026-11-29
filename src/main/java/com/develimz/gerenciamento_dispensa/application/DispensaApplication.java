@@ -1,30 +1,42 @@
 package com.develimz.gerenciamento_dispensa.application;
 
 import javafx.application.Application;
+import javafx.concurrent.Worker;
 import javafx.scene.Scene;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
+import netscape.javascript.JSObject;
 
-public class DispensaApplication  extends Application {
+public class DispensaApplication extends Application {
+
     @Override
-    public void start(Stage primaryStage) throws Exception {
+    public void start(Stage primaryStage) {
 
-        //vai exibir o conteudo web
         WebView webView = new WebView();
 
-        webView.getEngine().load(getClass().getResource("/web/index.html").toExternalForm());
+        webView.getEngine().getLoadWorker().stateProperty().addListener(
+                (observable, oldState, newState) -> {
+                    if (newState == Worker.State.SUCCEEDED) {
 
-        //cena que vai receber o webview
-        Scene scene = new Scene(webView);
+                        JSObject window = (JSObject) webView.getEngine()
+                                .executeScript("window");
 
+                        window.setMember("javaBridge", new JavaBridge());
 
-        //config da janela
+                        System.out.println("JavaBridge registrada!");
+                    }
+                }
+        );
+
+        webView.getEngine().load(
+                getClass().getResource("/web/index.html").toExternalForm()
+        );
+
+        Scene scene = new Scene(webView, 1000, 700);
+
         primaryStage.setTitle("Dispensa Digital");
         primaryStage.setScene(scene);
         primaryStage.show();
-
-
-
     }
 
     public static void main(String[] args) {
