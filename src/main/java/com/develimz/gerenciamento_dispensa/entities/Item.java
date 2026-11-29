@@ -12,14 +12,48 @@ public class Item {
 	private Estoque estoque;
 	private Categoria categoria;
 
-	public Item(long id, String name, LocalDate prazoValidade, String unidadeMedida, int quantidadeMin, int quantidade, Categoria categoria) {
-		if (diasParaData(prazoValidade) <= 0)
-			throw new IllegalArgumentException("O prazo de validade informado já expirou.");
-		if (quantidadeMin < 0)
-			throw new IllegalArgumentException("A quantidade mínima não pode ser negativa.");
-		if (quantidade <= 0)
-			throw new IllegalArgumentException("A quantidade inicial de um produto não pode ser zero.");
-		
+
+	public Item(long id, String name, LocalDate prazoValidade,
+				String unidadeMedida, int quantidadeMin,
+				int quantidade, Categoria categoria) {
+
+		this(id, name, prazoValidade, unidadeMedida,
+				quantidadeMin, quantidade, categoria, true);
+
+		if (diasParaData(prazoValidade) <= 0) {
+			throw new IllegalArgumentException(
+					"O prazo de validade informado já expirou."
+			);
+		}
+	}
+
+	// Construtor utilizado pelo repositório para recuperar dados do banco.
+	public static Item recuperarDoBanco(long id, String name,
+										LocalDate prazoValidade, String unidadeMedida,
+										int quantidadeMin, int quantidade, Categoria categoria) {
+
+		return new Item(id, name, prazoValidade, unidadeMedida,
+				quantidadeMin, quantidade, categoria, false);
+	}
+
+	// Construtor auxiliar responsável pela inicialização.
+	private Item(long id, String name, LocalDate prazoValidade,
+				 String unidadeMedida, int quantidadeMin,
+				 int quantidade, Categoria categoria,
+				 boolean validarValidade) {
+
+		if (quantidadeMin < 0) {
+			throw new IllegalArgumentException(
+					"A quantidade mínima não pode ser negativa."
+			);
+		}
+
+		if (quantidade <= 0) {
+			throw new IllegalArgumentException(
+					"A quantidade inicial de um produto não pode ser zero."
+			);
+		}
+
 		this.id = id;
 		this.name = name;
 		this.prazoValidade = prazoValidade;
@@ -27,6 +61,7 @@ public class Item {
 		this.estoque = new Estoque(quantidadeMin, quantidade);
 		this.categoria = categoria;
 	}
+
 
 	public String getName() {
 		return name;
@@ -84,7 +119,11 @@ public class Item {
 	public Categoria getCategoria() {
 		return categoria;
 	}
-	
+
+	public void setId(long id) {
+		this.id = id;
+	}
+
 	public void setCategoria(Categoria categoria) {
 		this.categoria = categoria;
 	}
