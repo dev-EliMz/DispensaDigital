@@ -335,6 +335,7 @@ public class Dispensa {
         }
 
         return Arrays.stream(itens, 0, quantidadeItens)
+            .filter(item -> item.getCategoria() != null)
             .filter(item ->
                 item.getCategoria().getId() == categoriaId
             )

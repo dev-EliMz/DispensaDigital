@@ -26,8 +26,11 @@ public class ItemRepository {
             try {
                 psm.setString(1, item.getName());
                 psm.setString(2, item.getPrazoValidade().toString());                psm.setString(3, item.getUnidadeMedida());
-                psm.setLong(4, item.getCategoria().getId());
-
+                if (item.getCategoria() != null) {
+                    psm.setLong(4, item.getCategoria().getId());
+                } else {
+                    psm.setNull(4, Types.INTEGER);
+                }
                 psm.executeUpdate();
 
                 ResultSet generatedKeys = psm.getGeneratedKeys();
@@ -60,10 +63,11 @@ public class ItemRepository {
     }
 
     public Item[] findAll() {
-        String sqlCount = "SELECT COUNT(*)\n" +
-                "            FROM items i\n" +
-                "            INNER JOIN categorias c ON i.categoria_id = c.id\n" +
-                "            INNER JOIN estoque e ON i.id = e.item_id;";
+    	String sqlCount = """
+    		    SELECT COUNT(*)
+    		    FROM ITEMS i
+    		    INNER JOIN ESTOQUE e ON i.id = e.item_id;
+    		    """;
 
         String sqlSelect = "SELECT\n" +
                 "                i.id AS item_id,\n" +
@@ -74,9 +78,9 @@ public class ItemRepository {
                 "                c.nome AS categoria_nome,\n" +
                 "                e.quantidade_minima,\n" +
                 "                e.quantidade_atual\n" +
-                "            FROM items i\n" +
-                "            INNER JOIN categorias c ON i.categoria_id = c.id\n" +
-                "            INNER JOIN estoque e ON i.id = e.item_id;";
+                "            FROM ITEMS i\n" +
+                "    		 LEFT JOIN CATEGORIAS c ON i.categoria_id = c.id\n" +
+                "    		 INNER JOIN ESTOQUE e ON i.id = e.item_id;";
 
         try (Connection conn = connectionFactory.getConnection();
              PreparedStatement psmCount = conn.prepareStatement(sqlCount);
@@ -95,9 +99,15 @@ public class ItemRepository {
                 int i = 0;
 
                 while (rs.next()) {
-                    Categoria categoria = new Categoria();
-                    categoria.setId(rs.getLong("categoria_id"));
-                    categoria.setNome(rs.getString("categoria_nome"));
+                	Categoria categoria = null;
+
+                	long categoriaId = rs.getLong("categoria_id");
+
+                	if (!rs.wasNull()) {
+                	    categoria = new Categoria();
+                	    categoria.setId(categoriaId);
+                	    categoria.setNome(rs.getString("categoria_nome"));
+                	}
 
                     Item item = Item.recuperarDoBanco(
                             rs.getLong("item_id"),
@@ -123,19 +133,21 @@ public class ItemRepository {
 
 
     public Item findById(long id) {
-        String sql = "SELECT\n" +
-                "                i.id AS item_id,\n" +
-                "                i.nome AS item_nome,\n" +
-                "                i.prazo_validade,\n" +
-                "                i.unidade_medida,\n" +
-                "                c.id AS categoria_id,\n" +
-                "                c.nome AS categoria_nome,\n" +
-                "                e.quantidade_minima,\n" +
-                "                e.quantidade_atual\n" +
-                "            FROM items i\n" +
-                "            INNER JOIN categorias c ON i.categoria_id = c.id\n" +
-                "            INNER JOIN estoque e ON i.id = e.item_id\n" +
-                "            WHERE i.id = ?;";
+        String sql = """
+            SELECT
+                i.id AS item_id,
+                i.nome AS item_nome,
+                i.prazo_validade,
+                i.unidade_medida,
+                c.id AS categoria_id,
+                c.nome AS categoria_nome,
+                e.quantidade_minima,
+                e.quantidade_atual
+            FROM ITEMS i
+            LEFT JOIN CATEGORIAS c ON i.categoria_id = c.id
+            INNER JOIN ESTOQUE e ON i.id = e.item_id
+            WHERE i.id = ?;
+            """;
 
         try (Connection conn = connectionFactory.getConnection();
              PreparedStatement psm = conn.prepareStatement(sql)) {
@@ -143,14 +155,18 @@ public class ItemRepository {
             psm.setLong(1, id);
 
             try (ResultSet rs = psm.executeQuery()) {
-
                 if (!rs.next()) {
                     return null;
                 }
 
-                Categoria categoria = new Categoria();
-                categoria.setId(rs.getLong("categoria_id"));
-                categoria.setNome(rs.getString("categoria_nome"));
+                Categoria categoria = null;
+                long categoriaId = rs.getLong("categoria_id");
+
+                if (!rs.wasNull()) {
+                    categoria = new Categoria();
+                    categoria.setId(categoriaId);
+                    categoria.setNome(rs.getString("categoria_nome"));
+                }
 
                 return Item.recuperarDoBanco(
                         rs.getLong("item_id"),
@@ -167,8 +183,6 @@ public class ItemRepository {
             throw new RuntimeException(e);
         }
     }
-
-
 
     public void update(Item item) {
         String sqlItem = """
@@ -192,7 +206,11 @@ public class ItemRepository {
                     psm.setString(1, item.getName());
                     psm.setString(2, item.getPrazoValidade().toString());
                     psm.setString(3, item.getUnidadeMedida());
-                    psm.setLong(4, item.getCategoria().getId());
+                    if (item.getCategoria() != null) {
+                        psm.setLong(4, item.getCategoria().getId());
+                    } else {
+                        psm.setNull(4, Types.INTEGER);
+                    }
                     psm.setLong(5, item.getId());
 
                     int linhasAfetadas = psm.executeUpdate();
@@ -249,4 +267,62 @@ public class ItemRepository {
         }
     }
 
+    public void deleteAll(Connection conn) throws SQLException {
+        String sqlEstoque = "DELETE FROM ESTOQUE";
+        String sqlItens = "DELETE FROM ITEMS";
+
+        try (PreparedStatement psmEstoque = conn.prepareStatement(sqlEstoque);
+             PreparedStatement psmItens = conn.prepareStatement(sqlItens)) {
+
+            psmEstoque.executeUpdate();
+            psmItens.executeUpdate();
+        }
+    }
+
+    public void saveAll(Connection conn, Item[] itens) throws SQLException {
+        String sqlItem = """
+            INSERT INTO ITEMS (
+                ID,
+                NOME,
+                PRAZO_VALIDADE,
+                UNIDADE_MEDIDA,
+                CATEGORIA_ID
+            )
+            VALUES (?, ?, ?, ?, ?);
+            """;
+
+        String sqlEstoque = """
+            INSERT INTO ESTOQUE (
+                ITEM_ID,
+                QUANTIDADE_MINIMA,
+                QUANTIDADE_ATUAL
+            )
+            VALUES (?, ?, ?);
+            """;
+
+        try (PreparedStatement psmItem = conn.prepareStatement(sqlItem);
+             PreparedStatement psmEstoque = conn.prepareStatement(sqlEstoque)) {
+
+            for (Item item : itens) {
+                psmItem.setLong(1, item.getId());
+                psmItem.setString(2, item.getName());
+                psmItem.setString(3, item.getPrazoValidade().toString());
+                psmItem.setString(4, item.getUnidadeMedida());
+
+                if (item.getCategoria() != null) {
+                    psmItem.setLong(5, item.getCategoria().getId());
+                } else {
+                    psmItem.setNull(5, Types.INTEGER);
+                }
+
+                psmItem.executeUpdate();
+
+                psmEstoque.setLong(1, item.getId());
+                psmEstoque.setInt(2, item.getQuantidadeMinima());
+                psmEstoque.setInt(3, item.getQuantidade());
+
+                psmEstoque.executeUpdate();
+            }
+        }
+    }
 }

@@ -140,5 +140,28 @@ public class CategoriaRepository {
         }
     };
 
+    public void deleteAll(Connection conn) throws SQLException {
+        String sql = "DELETE FROM CATEGORIAS";
 
+        try (PreparedStatement psm = conn.prepareStatement(sql)) {
+            psm.executeUpdate();
+        }
+    }
+
+    public void saveAll(Connection conn, Categoria[] categorias) throws SQLException {
+        String sql = """
+            INSERT INTO CATEGORIAS (ID, NOME)
+            VALUES (?, ?);
+            """;
+
+        try (PreparedStatement psm = conn.prepareStatement(sql)) {
+            for (Categoria categoria : categorias) {
+                psm.setLong(1, categoria.getId());
+                psm.setString(2, categoria.getNome());
+                psm.addBatch();
+            }
+
+            psm.executeBatch();
+        }
+    }
 }

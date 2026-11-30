@@ -18,7 +18,7 @@ public class DataBaseInitialize {
                 "                    nome TEXT NOT NULL,\n" +
                 "                    prazo_validade TEXT,\n" +
                 "                    unidade_medida TEXT,\n" +
-                "                    categoria_id INTEGER NOT NULL,\n" +
+                "                    categoria_id INTEGER,\n" +
                 "\n" +
                 "                    FOREIGN KEY (categoria_id)\n" +
                 "                        REFERENCES categorias(id)\n" +

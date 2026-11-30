@@ -7,8 +7,8 @@ import java.sql.Statement;
 
 public class DataBaseConnection {
 
-    private static final String URL = "jdbc:sqlite:despensa.db";
-    private static final String TEST_URL = "jdbc:sqlite:despensa-test.db";
+    private static final String URL = "jdbc:sqlite:dispensa.db";
+    private static final String TEST_URL = "jdbc:sqlite:dispensa-test.db";
         public  static Connection getConnection() throws SQLException {
             return connect(URL);
         }

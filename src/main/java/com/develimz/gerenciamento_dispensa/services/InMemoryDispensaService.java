@@ -1,4 +1,3 @@
-
 package com.develimz.gerenciamento_dispensa.services;
 
 import com.develimz.gerenciamento_dispensa.entities.Categoria;
@@ -36,17 +35,21 @@ public class InMemoryDispensaService implements DispensaService {
             );
         }
 
-        if (item.getCategoria() == null) {
-            throw new IllegalArgumentException(
-                "O item deve possuir uma categoria."
+        if (item.getCategoria() != null) {
+
+            Categoria categoria = buscarCategoriaPorId(
+                item.getCategoria().getId()
             );
+            
+            if (categoria == null) {
+            	throw new CategoriaNaoEncontradaException(
+                    "A categoria informada no item não foi encontrada."
+                );
+            }
+
+            item.setCategoria(categoria);
         }
-
-        Categoria categoria = buscarCategoriaPorId(
-            item.getCategoria().getId()
-        );
-
-        item.setCategoria(categoria);
+        
         item.setId(dispensa.gerarIdItem());
 
         dispensa.adicionarItem(item);
@@ -93,18 +96,20 @@ public class InMemoryDispensaService implements DispensaService {
         // Verifica se o item existe.
         buscarItem(String.valueOf(item.getId()));
 
-        if (item.getCategoria() == null) {
-            throw new IllegalArgumentException(
-                "O item deve possuir uma categoria."
+        if (item.getCategoria() != null) {
+
+            Categoria categoria = buscarCategoriaPorId(
+                item.getCategoria().getId()
             );
+            
+            if (categoria == null) {
+            	throw new CategoriaNaoEncontradaException(
+                    "A categoria informada no item não foi encontrada."
+                );
+            }
+
+            item.setCategoria(categoria);
         }
-
-        // Recupera a instância de categoria gerenciada.
-        Categoria categoria = buscarCategoriaPorId(
-            item.getCategoria().getId()
-        );
-
-        item.setCategoria(categoria);
 
         boolean atualizado = dispensa.atualizarItem(item);
 
