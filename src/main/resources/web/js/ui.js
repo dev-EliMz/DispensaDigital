@@ -1,0 +1,112 @@
+
+const ui = {
+
+    renderizarItens(itens) {
+        const lista = document.getElementById("lista-itens");
+
+        if (!itens || itens.length === 0) {
+            lista.className = "empty-state";
+            lista.innerHTML = `
+                <h3>Nenhum item cadastrado</h3>
+                <p>Cadastre seus primeiros produtos.</p>
+            `;
+            return;
+        }
+
+        lista.className = "items-list";
+        lista.innerHTML = "";
+
+        itens.forEach(item => {
+            const elemento = document.createElement("article");
+
+            elemento.className = "item-card";
+
+            elemento.innerHTML = `
+                <div>
+                    <h3>${item.name}</h3>
+                    <p>${item.categoria?.nome ?? "Sem categoria"}</p>
+                </div>
+
+                <div>
+                    <strong>
+                        ${item.estoque.quantidadeAtual}
+                        ${item.unidadeMedida}
+                    </strong>
+                    <p>Validade: ${item.prazoValidade}</p>
+                </div>
+            `;
+
+            lista.appendChild(elemento);
+        });
+    },
+
+    renderizarCategorias(categorias) {
+        const lista = document.getElementById("lista-categorias");
+
+        if (!categorias || categorias.length === 0) {
+            lista.className = "empty-state";
+            lista.innerHTML = `
+                <h3>Nenhuma categoria cadastrada</h3>
+                <p>Cadastre categorias para organizar seus produtos.</p>
+            `;
+            return;
+        }
+
+        lista.className = "categories-list";
+        lista.innerHTML = "";
+
+        categorias.forEach(categoria => {
+            const elemento = document.createElement("article");
+
+            elemento.className = "category-card";
+
+            elemento.innerHTML = `
+                <div>
+                    <span class="category-icon">▦</span>
+                    <h3>${categoria.nome}</h3>
+                </div>
+            `;
+
+            lista.appendChild(elemento);
+        });
+    },
+
+
+    atualizarDashboard(itens, categorias) {
+
+        // Total de itens e categorias
+        document.getElementById("total-itens").textContent =
+            itens.length;
+
+        document.getElementById("total-categorias").textContent =
+            categorias.length;
+
+        // Itens com estoque baixo
+        const estoqueBaixo = itens.filter(item =>
+            item.estoque.quantidadeAtual <= item.estoque.quantidadeMinima
+        );
+
+        document.getElementById("estoque-baixo").textContent =
+            estoqueBaixo.length;
+
+        // Itens próximos do vencimento (até 7 dias)
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+
+        const proximosVencer = itens.filter(item => {
+            const validade = new Date(item.prazoValidade + "T00:00:00");
+
+            const diferenca = validade - hoje;
+            const diasRestantes = Math.ceil(
+                diferenca / (1000 * 60 * 60 * 24)
+            );
+
+            return diasRestantes >= 0 && diasRestantes <= 7;
+        });
+
+        document.getElementById("proximos-vencer").textContent =
+            proximosVencer.length;
+    }
+
+
+};
