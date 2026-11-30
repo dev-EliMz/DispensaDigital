@@ -98,7 +98,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const resposta = api.listarCategorias();
 
         if (!resposta.success) {
-            alert(resposta.error || "Erro ao carregar categorias.");
+            mostrarNotificacao(
+                "Erro ao carregar categorias",
+                resposta.error || "Não foi possível carregar as categorias."
+            );
             return false;
         }
 
@@ -233,7 +236,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const respostaCategorias = api.listarCategorias();
 
         if (!respostaCategorias.success) {
-            alert(respostaCategorias.error || "Erro ao carregar categorias.");
+            mostrarNotificacao(
+                "Erro ao carregar categorias",
+                respostaCategorias.error || "Não foi possível carregar as categorias."
+            );
             return;
         }
 
@@ -245,7 +251,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const respostaItens = api.listarItens();
 
         if (!respostaItens.success) {
-            alert(respostaItens.error || "Erro ao carregar itens.");
+            mostrarNotificacao(
+                "Erro ao carregar itens",
+                respostaItens.error || "Não foi possível carregar os itens."
+            );
             return;
         }
 
@@ -264,9 +273,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const respostaExpirados = api.listarExpirados();
 
         if (!respostaExpirados.success) {
-            alert(
-                respostaExpirados.error ||
-                "Erro ao carregar itens vencidos."
+            mostrarNotificacao(
+                "Erro ao carregar itens vencidos",
+                respostaExpirados.error || "Não foi possível carregar os itens vencidos."
             );
             return;
         }
@@ -277,9 +286,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const respostaProximos = api.listarProximosAExpirar(7);
 
         if (!respostaProximos.success) {
-            alert(
-                respostaProximos.error ||
-                "Erro ao carregar próximas validades."
+            mostrarNotificacao(
+                "Erro ao carregar validades",
+                respostaProximos.error || "Não foi possível carregar as próximas validades."
             );
             return;
         }
@@ -334,7 +343,10 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (!categoriaSelecionada) {
-            alert("Selecione uma categoria válida.");
+            mostrarNotificacao(
+                "Categoria inválida",
+                "Selecione uma categoria válida."
+            );
             return;
         }
 
@@ -370,14 +382,19 @@ document.addEventListener("DOMContentLoaded", () => {
             : api.cadastrarItem(item);
 
         if (!resposta.success) {
-            alert(resposta.error || "Não foi possível salvar o item.");
+            mostrarNotificacao(
+                editando ? "Erro ao atualizar item" : "Erro ao cadastrar item",
+                resposta.error || "Não foi possível salvar o item."
+            );
             return;
         }
 
-        alert(
+        mostrarNotificacao(
+            editando ? "Item atualizado" : "Item cadastrado",
             editando
-                ? "Item atualizado com sucesso!"
-                : "Item cadastrado com sucesso!"
+                ? "O item foi atualizado com sucesso."
+                : "O item foi cadastrado com sucesso.",
+            "success"
         );
 
         fecharModal();
@@ -404,11 +421,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const resposta = api.removerItem(id);
 
         if (!resposta.success) {
-            alert(resposta.error || "Não foi possível excluir o item.");
+            mostrarNotificacao(
+                "Erro ao excluir item",
+                resposta.error || "Não foi possível excluir o item."
+            );
             return;
         }
 
-        alert("Item excluído com sucesso!");
+        mostrarNotificacao(
+            "Item excluído",
+            "O item foi excluído com sucesso.",
+            "success"
+        );
 
         carregarDados();
 
@@ -434,7 +458,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const resposta = api.buscarItem(id);
 
         if (!resposta.success) {
-            alert(resposta.error || "Não foi possível buscar o item.");
+            mostrarNotificacao(
+                "Erro ao buscar item",
+                resposta.error || "Não foi possível buscar o item."
+            );
             return;
         }
 
@@ -501,18 +528,28 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         if (!categoria.nome) {
-            alert("Informe o nome da categoria.");
+            mostrarNotificacao(
+                "Nome obrigatório",
+                "Informe o nome da categoria."
+            );
             return;
         }
 
         const resposta = api.cadastrarCategoria(categoria);
 
         if (!resposta.success) {
-            alert(resposta.error || "Não foi possível cadastrar a categoria.");
+            mostrarNotificacao(
+                "Erro ao cadastrar categoria",
+                resposta.error || "Não foi possível cadastrar a categoria."
+            );
             return;
         }
 
-        alert("Categoria cadastrada com sucesso!");
+        mostrarNotificacao(
+            "Categoria cadastrada",
+            "A categoria foi cadastrada com sucesso.",
+            "success"
+        );
 
         fecharModalCategoria();
         carregarDados();
@@ -555,6 +592,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
             return;
         }
+
+        mostrarNotificacao(
+            "Categoria excluída",
+            "A categoria foi excluída com sucesso.",
+            "success"
+        );
 
         carregarDados();
 

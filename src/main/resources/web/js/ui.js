@@ -160,7 +160,7 @@ const ui = {
                 <div class="item-info">
                     <div class="item-header">
                         <div class="category-info">
-                            <span class="category-icon">▦</span>
+                            <span class="category-icon">⚫</span>
                             <h3>${categoria.nome}</h3>
                         </div>
 
