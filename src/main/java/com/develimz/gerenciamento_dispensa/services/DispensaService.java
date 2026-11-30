@@ -13,7 +13,7 @@ public interface DispensaService {
 	Item[] listarExpirados();
 	Item[] listarProximosAExpirar(int prazo);
 	Categoria cadastrarCategoria(Categoria categoria);
-	Categoria removerCategoria(String categoriaId);
+	void removerCategoria(String categoriaId);
 	Categoria[] listarCategorias();
 	Item[] listarPorCategoria(Categoria categoria);
 	Item registrarEntrada(String id, int quantidade);
