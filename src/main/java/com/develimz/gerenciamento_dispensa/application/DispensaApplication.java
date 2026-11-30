@@ -12,6 +12,7 @@ import com.develimz.gerenciamento_dispensa.repository.ItemRepository;
 import javafx.application.Application;
 import javafx.concurrent.Worker;
 import javafx.scene.Scene;
+import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import netscape.javascript.JSObject;
@@ -57,21 +58,31 @@ public class DispensaApplication extends Application {
 
         WebView webView = new WebView();
 
-        webView.getEngine().getLoadWorker().stateProperty().addListener(
+        WebEngine engine = webView.getEngine();
+
+        engine.setOnAlert(event -> {
+            System.out.println("ALERT JavaScript: " + event.getData());
+        });
+
+
+
+        engine.getLoadWorker().stateProperty().addListener(
             (observable, oldState, newState) -> {
 
                 if (newState == Worker.State.SUCCEEDED) {
+                    JSObject window = (JSObject) engine.executeScript("window");
 
-                    JSObject window = (JSObject) webView.getEngine()
-                        .executeScript("window");
-
+                    // Disponibiliza a comunicação entre Java e JavaScript
                     window.setMember("javaBridge", javaBridge);
+
+                    // Carrega os dados somente depois de disponibilizar a ponte
+                    engine.executeScript("window.carregarDados();");
                 }
             }
         );
 
-        webView.getEngine().load(
-            getClass().getResource("/web/index.html").toExternalForm()
+        engine.load(
+                getClass().getResource("/web/index.html").toExternalForm()
         );
 
         Scene scene = new Scene(webView, 1000, 700);

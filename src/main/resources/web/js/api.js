@@ -1,4 +1,7 @@
 
+
+
+
 function executarChamada(nomeMetodo, ...argumentos) {
     try {
         if (!window.javaBridge) {
