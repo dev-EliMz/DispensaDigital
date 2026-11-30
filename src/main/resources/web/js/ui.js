@@ -84,6 +84,59 @@ const ui = {
         });
     },
 
+    renderizarItensRecentes(itens) {
+        const lista = document.getElementById("dashboard-items");
+
+        if (!itens || itens.length === 0) {
+            lista.className = "empty-state";
+            lista.innerHTML = `
+                <span class="empty-icon">▤</span>
+                <h3>Sua despensa está esperando por você</h3>
+                <p>Cadastre seus primeiros produtos para começar.</p>
+            `;
+            return;
+        }
+
+        // Seleciona os cinco itens mais recentes pelo ID.
+        const itensRecentes = [...itens]
+            .sort((a, b) => Number(b.id) - Number(a.id))
+            .slice(0, 5);
+
+        lista.className = "dashboard-items-list";
+        lista.innerHTML = "";
+
+        itensRecentes.forEach(item => {
+            const quantidade = item.estoque?.quantidadeAtual ?? 0;
+            const quantidadeMinima = item.estoque?.quantidadeMinima ?? 0;
+
+            const estoqueBaixo = quantidade <= quantidadeMinima;
+
+            const elemento = document.createElement("article");
+            elemento.className = "dashboard-item";
+
+            elemento.innerHTML = `
+                <div class="dashboard-item-info">
+                    <div>
+                        <h3>${item.name}</h3>
+                        <p>${item.categoria?.nome ?? "Sem categoria"}</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-item-stock">
+                    <strong>
+                        ${quantidade} ${item.unidadeMedida ?? ""}
+                    </strong>
+
+                    <span class="dashboard-stock-status ${estoqueBaixo ? "low" : "normal"}">
+                        ${estoqueBaixo ? "Estoque baixo" : "Normal"}
+                    </span>
+                </div>
+            `;
+
+            lista.appendChild(elemento);
+        });
+    },
+
     renderizarCategorias(categorias) {
         const lista = document.getElementById("lista-categorias");
 
@@ -144,7 +197,6 @@ const ui = {
         const expirados = itensExpirados || [];
         const proximos = itensProximos || [];
 
-        // Combina os itens sem duplicar produtos
         const idsExpirados = new Set(
             expirados.map(item => String(item.id))
         );
@@ -174,7 +226,6 @@ const ui = {
             return;
         }
 
-        // Ordena pela data de validade
         todosItens.sort((a, b) =>
             a.prazoValidade.localeCompare(b.prazoValidade)
         );
@@ -238,14 +289,12 @@ const ui = {
 
     atualizarDashboard(itens, categorias, proximosVencer) {
 
-        // Total de itens e categorias
         document.getElementById("total-itens").textContent =
             itens.length;
 
         document.getElementById("total-categorias").textContent =
             categorias.length;
 
-        // Itens com estoque baixo
         const estoqueBaixo = itens.filter(item =>
             item.estoque.quantidadeAtual <= item.estoque.quantidadeMinima
         );
@@ -253,7 +302,6 @@ const ui = {
         document.getElementById("estoque-baixo").textContent =
             estoqueBaixo.length;
 
-        // Itens próximos do vencimento, identificados pelo service
         document.getElementById("proximos-vencer").textContent =
             proximosVencer.length;
     }

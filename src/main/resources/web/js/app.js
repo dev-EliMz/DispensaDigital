@@ -129,7 +129,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const itens = respostaItens.data || [];
 
+        // ATUALIZA A LISTA DE ITENS
         ui.renderizarItens(itens);
+
+        // ATUALIZA OS CINCO ITENS MAIS RECENTES DO DASHBOARD
+        ui.renderizarItensRecentes(itens);
 
         // BUSCA OS ITENS VENCIDOS
         const respostaExpirados = api.listarExpirados();
@@ -229,7 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
             categoria: categoriaSelecionada
         };
 
-        // Preserva o ID durante a edição.
+        // PRESERVA O ID DURANTE A EDIÇÃO
         if (itemEmEdicao !== null) {
             item.id = itemEmEdicao;
         }
@@ -311,10 +315,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const item = resposta.data;
 
-        // Guarda o ID original.
+        // GUARDA O ID ORIGINAL
         itemEmEdicao = item.id;
 
-        // Preenche os campos do formulário.
+        // PREENCHE OS CAMPOS DO FORMULÁRIO
         document.getElementById("item-name").value = item.name;
 
         document.getElementById("item-validade").value =
@@ -332,7 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("item-quantidade-minima").value =
             item.estoque.quantidadeMinima;
 
-        // Altera o título e o botão.
+        // ALTERA O TÍTULO E O BOTÃO
         document.getElementById("modal-item-titulo").textContent =
             "Editar item";
 

@@ -773,3 +773,93 @@ h1 {
     font-size: 14px;
     line-height: 1.5;
 }
+
+
+
+/* Produtos recentes do dashboard */
+
+.dashboard-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dashboard-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: border-color 0.2s ease;
+}
+
+.dashboard-item:hover {
+    border-color: var(--green-main);
+}
+
+.dashboard-item-info h3 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.dashboard-item-info p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.dashboard-item-stock {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.dashboard-item-stock strong {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.dashboard-stock-status {
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.dashboard-stock-status.normal {
+    background: var(--green-light);
+    color: var(--green-main);
+}
+
+.dashboard-stock-status.low {
+    background: #FFF3E0;
+    color: var(--warning);
+}
+
+/* Responsividade dos produtos recentes */
+
+@media (max-width: 500px) {
+
+    .dashboard-item {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .dashboard-item-info h3 {
+        font-size: 14px;
+    }
+
+    .dashboard-item-stock strong {
+        font-size: 13px;
+    }
+
+    .dashboard-stock-status {
+        font-size: 10px;
+    }
+}
