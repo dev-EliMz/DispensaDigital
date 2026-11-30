@@ -1,46 +1,91 @@
 
 const ui = {
 
-    renderizarItens(itens) {
-        const lista = document.getElementById("lista-itens");
 
-        if (!itens || itens.length === 0) {
-            lista.className = "empty-state";
-            lista.innerHTML = `
-                <h3>Nenhum item cadastrado</h3>
-                <p>Cadastre seus primeiros produtos.</p>
-            `;
-            return;
-        }
+        renderizarItens(itens) {
+            const lista = document.getElementById("lista-itens");
 
-        lista.className = "items-list";
-        lista.innerHTML = "";
+            if (!itens || itens.length === 0) {
+                lista.className = "empty-state";
+                lista.innerHTML = `
+            <h3>Nenhum item cadastrado</h3>
+            <p>Cadastre seus primeiros produtos.</p>
+        `;
+                return;
+            }
 
-        itens.forEach(item => {
-            const elemento = document.createElement("article");
+            lista.className = "items-list";
+            lista.innerHTML = "";
 
-            elemento.className = "item-card";
+            itens.forEach(item => {
+                const elemento = document.createElement("article");
+                elemento.className = "item-card";
 
-            elemento.innerHTML = `
-                <div>
-                    <h3>${item.name}</h3>
-                    <p>${item.categoria?.nome ?? "Sem categoria"}</p>
+                const validade = item.prazoValidade
+                    ? item.prazoValidade.split("-").reverse().join("/")
+                    : "Não informada";
+
+                elemento.innerHTML = `
+            <div class="item-info">
+                <div class="item-header">
+                    <div>
+                        <h3>${item.name}</h3>
+                        <p class="item-category">
+                            ${item.categoria?.nome ?? "Sem categoria"}
+                        </p>
+                    </div>
+
+                    <div class="item-actions">
+                        <button
+                            class="edit-button"
+                            data-action="editar"
+                            data-item-id="${item.id}"
+                            title="Editar item"
+                            aria-label="Editar ${item.name}">
+                            ✏️
+                        </button>
+
+                        <button
+                            class="delete-button"
+                            data-action="excluir"
+                            data-item-id="${item.id}"
+                            title="Excluir item"
+                            aria-label="Excluir ${item.name}">
+                            🗑️
+                        </button>
+                    </div>
                 </div>
 
-                <div>
-                    <strong>
-                        ${item.estoque.quantidadeAtual}
-                        ${item.unidadeMedida}
-                    </strong>
-                    <p>Validade: ${item.prazoValidade}</p>
+                <div class="item-details">
+                    <div class="item-detail">
+                        <span>Quantidade atual</span>
+                        <strong>
+                            ${item.estoque.quantidadeAtual}
+                            ${item.unidadeMedida}
+                        </strong>
+                    </div>
+
+                    <div class="item-detail">
+                        <span>Estoque mínimo</span>
+                        <strong>
+                            ${item.estoque.quantidadeMinima}
+                            ${item.unidadeMedida}
+                        </strong>
+                    </div>
+
+                    <div class="item-detail">
+                        <span>Validade</span>
+                        <strong>${validade}</strong>
+                    </div>
                 </div>
-            `;
+            </div>
+        `;
 
-            lista.appendChild(elemento);
-        });
-    },
+                lista.appendChild(elemento);
+            });
+        },
 
-    renderizarCategorias(categorias) {
+    renderizarCategorias(categorias){
         const lista = document.getElementById("lista-categorias");
 
         if (!categorias || categorias.length === 0) {

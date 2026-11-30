@@ -11,6 +11,16 @@ document.addEventListener("DOMContentLoaded", () => {
         validade: "Validade"
     };
 
+    // ELEMENTOS DO CADASTRO DE ITEM
+    const modalItem = document.getElementById("modal-cadastro-item");
+    const formItem = document.getElementById("form-cadastro-item");
+    const btnNovoItem = document.getElementById("btn-cadastrar-item");
+    const btnCancelarItem = document.getElementById("btn-cancelar-item");
+    const selectCategoria = document.getElementById("item-categoria");
+
+    let categorias = [];
+    let itemEmEdicao = null;
+
     function navegarPara(nomePagina) {
 
         const paginaSelecionada = document.getElementById(
@@ -21,15 +31,12 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Esconde todas as páginas
         pages.forEach(page => {
             page.classList.remove("active");
         });
 
-        // Exibe a página selecionada
         paginaSelecionada.classList.add("active");
 
-        // Atualiza o menu lateral
         document.querySelectorAll(".nav-item").forEach(item => {
             item.classList.toggle(
                 "active",
@@ -37,18 +44,301 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         });
 
-        // Atualiza o cabeçalho
         const titulo = pageTitles[nomePagina];
 
         document.getElementById("page-title").textContent = titulo;
         document.getElementById("page-name").textContent = titulo;
     }
 
-    // Configura os cliques de navegação
+    // NAVEGAÇÃO
     navItems.forEach(item => {
         item.addEventListener("click", () => {
             navegarPara(item.dataset.page);
         });
     });
+
+    // BUSCA AS CATEGORIAS DISPONÍVEIS
+    function carregarCategorias() {
+
+        const resposta = api.listarCategorias();
+
+        if (!resposta.success) {
+            alert(resposta.error || "Erro ao carregar categorias.");
+            return false;
+        }
+
+        categorias = resposta.data || [];
+
+        selectCategoria.innerHTML =
+            '<option value="">Selecione uma categoria</option>';
+
+        categorias.forEach(categoria => {
+            const option = document.createElement("option");
+
+            option.value = categoria.id;
+            option.textContent = categoria.nome;
+
+            selectCategoria.appendChild(option);
+        });
+
+        return true;
+    }
+
+    // CARREGA OS DADOS DA APLICAÇÃO
+    function carregarDados() {
+
+        const respostaCategorias = api.listarCategorias();
+
+        if (!respostaCategorias.success) {
+            alert(respostaCategorias.error || "Erro ao carregar categorias.");
+            return;
+        }
+
+        categorias = respostaCategorias.data || [];
+
+        ui.renderizarCategorias(categorias);
+        carregarCategorias();
+
+        const respostaItens = api.listarItens();
+
+        if (!respostaItens.success) {
+            alert(respostaItens.error || "Erro ao carregar itens.");
+            return;
+        }
+
+        const itens = respostaItens.data || [];
+
+        ui.renderizarItens(itens);
+        ui.atualizarDashboard(itens, categorias);
+    }
+
+    // FECHA E REINICIA O MODAL DE ITEM
+    function fecharModal() {
+
+        modalItem.classList.remove("active");
+        formItem.reset();
+
+        itemEmEdicao = null;
+
+        document.getElementById("modal-item-titulo").textContent =
+            "Novo item";
+
+        document.getElementById("btn-salvar-item").textContent =
+            "Cadastrar";
+    }
+
+    // ABRE O MODAL DE ITEM
+    btnNovoItem.addEventListener("click", () => {
+
+        if (!carregarCategorias()) {
+            return;
+        }
+
+        fecharModal();
+        modalItem.classList.add("active");
+    });
+
+    // FECHA O MODAL DE ITEM
+    btnCancelarItem.addEventListener("click", fecharModal);
+
+    // CADASTRA OU ATUALIZA ITEM
+    formItem.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const categoriaId = Number(selectCategoria.value);
+
+        const categoriaSelecionada = categorias.find(
+            categoria => categoria.id === categoriaId
+        );
+
+        if (!categoriaSelecionada) {
+            alert("Selecione uma categoria válida.");
+            return;
+        }
+
+        const item = {
+            name: document.getElementById("item-name").value.trim(),
+
+            prazoValidade: document.getElementById("item-validade").value,
+
+            unidadeMedida: document.getElementById("item-unidade").value.trim(),
+
+            estoque: {
+                quantidadeAtual: Number(
+                    document.getElementById("item-quantidade").value
+                ),
+
+                quantidadeMinima: Number(
+                    document.getElementById("item-quantidade-minima").value
+                )
+            },
+
+            categoria: categoriaSelecionada
+        };
+
+        // Preserva o ID durante a edição.
+        if (itemEmEdicao !== null) {
+            item.id = itemEmEdicao;
+        }
+
+        const editando = itemEmEdicao !== null;
+
+        const resposta = editando
+            ? api.atualizarItem(item)
+            : api.cadastrarItem(item);
+
+        if (!resposta.success) {
+            alert(resposta.error || "Não foi possível salvar o item.");
+            return;
+        }
+
+        alert(
+            editando
+                ? "Item atualizado com sucesso!"
+                : "Item cadastrado com sucesso!"
+        );
+
+        fecharModal();
+        carregarDados();
+
+    });
+
+    // LISTA DE ITENS
+    const listaItens = document.getElementById("lista-itens");
+
+    // EXCLUIR ITEM
+    listaItens.addEventListener("click", event => {
+
+        const botao = event.target.closest(
+            'button[data-action="excluir"]'
+        );
+
+        if (!botao) {
+            return;
+        }
+
+        const id = botao.dataset.itemId;
+
+        const resposta = api.removerItem(id);
+
+        if (!resposta.success) {
+            alert(resposta.error || "Não foi possível excluir o item.");
+            return;
+        }
+
+        alert("Item excluído com sucesso!");
+
+        carregarDados();
+
+    });
+
+    // EDITAR ITEM
+    listaItens.addEventListener("click", event => {
+
+        const botao = event.target.closest(
+            'button[data-action="editar"]'
+        );
+
+        if (!botao) {
+            return;
+        }
+
+        const id = botao.dataset.itemId;
+
+        if (!carregarCategorias()) {
+            return;
+        }
+
+        const resposta = api.buscarItem(id);
+
+        if (!resposta.success) {
+            alert(resposta.error || "Não foi possível buscar o item.");
+            return;
+        }
+
+        const item = resposta.data;
+
+        // Guarda o ID original.
+        itemEmEdicao = item.id;
+
+        // Preenche os campos do formulário.
+        document.getElementById("item-name").value = item.name;
+
+        document.getElementById("item-validade").value =
+            item.prazoValidade;
+
+        document.getElementById("item-unidade").value =
+            item.unidadeMedida;
+
+        document.getElementById("item-categoria").value =
+            item.categoria.id;
+
+        document.getElementById("item-quantidade").value =
+            item.estoque.quantidadeAtual;
+
+        document.getElementById("item-quantidade-minima").value =
+            item.estoque.quantidadeMinima;
+
+        // Altera o título e o botão.
+        document.getElementById("modal-item-titulo").textContent =
+            "Editar item";
+
+        document.getElementById("btn-salvar-item").textContent =
+            "Salvar alterações";
+
+        modalItem.classList.add("active");
+
+    });
+
+    // ELEMENTOS DO CADASTRO DE CATEGORIA
+    const modalCategoria = document.getElementById("modal-cadastro-categoria");
+    const formCategoria = document.getElementById("form-cadastro-categoria");
+    const btnNovaCategoria = document.getElementById("btn-cadastrar-categoria");
+    const btnCancelarCategoria = document.getElementById("btn-cancelar-categoria");
+
+    // ABRE O MODAL DE CATEGORIA
+    btnNovaCategoria.addEventListener("click", () => {
+        modalCategoria.classList.add("active");
+    });
+
+    // FECHA O MODAL DE CATEGORIA
+    function fecharModalCategoria() {
+        modalCategoria.classList.remove("active");
+        formCategoria.reset();
+    }
+
+    btnCancelarCategoria.addEventListener("click", fecharModalCategoria);
+
+    // CADASTRA A CATEGORIA
+    formCategoria.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const categoria = {
+            nome: document.getElementById("categoria-nome").value.trim()
+        };
+
+        if (!categoria.nome) {
+            alert("Informe o nome da categoria.");
+            return;
+        }
+
+        const resposta = api.cadastrarCategoria(categoria);
+
+        if (!resposta.success) {
+            alert(resposta.error || "Não foi possível cadastrar a categoria.");
+            return;
+        }
+
+        alert("Categoria cadastrada com sucesso!");
+
+        fecharModalCategoria();
+        carregarDados();
+
+    });
+
+    // DISPONIBILIZA O CARREGAMENTO PARA O JAVA
+    window.carregarDados = carregarDados;
 
 });
