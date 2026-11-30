@@ -130,7 +130,38 @@ document.addEventListener("DOMContentLoaded", () => {
         const itens = respostaItens.data || [];
 
         ui.renderizarItens(itens);
-        ui.atualizarDashboard(itens, categorias);
+
+        // BUSCA OS ITENS VENCIDOS
+        const respostaExpirados = api.listarExpirados();
+
+        if (!respostaExpirados.success) {
+            alert(
+                respostaExpirados.error ||
+                "Erro ao carregar itens vencidos."
+            );
+            return;
+        }
+
+        const itensExpirados = respostaExpirados.data || [];
+
+        // BUSCA OS ITENS PRÓXIMOS DO VENCIMENTO
+        const respostaProximos = api.listarProximosAExpirar(7);
+
+        if (!respostaProximos.success) {
+            alert(
+                respostaProximos.error ||
+                "Erro ao carregar próximas validades."
+            );
+            return;
+        }
+
+        const itensProximos = respostaProximos.data || [];
+
+        // ATUALIZA A TELA DE VALIDADE
+        ui.renderizarValidade(itensExpirados, itensProximos);
+
+        // ATUALIZA O DASHBOARD
+        ui.atualizarDashboard(itens, categorias, itensProximos);
     }
 
     // FECHA E REINICIA O MODAL DE ITEM
@@ -395,7 +426,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             return;
         }
-
 
         carregarDados();
 

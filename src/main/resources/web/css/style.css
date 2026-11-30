@@ -468,6 +468,170 @@ h1 {
     }
 }
 
+
+
+/* ========================================
+   CONTROLE DE VALIDADE
+======================================== */
+
+/* Container principal */
+
+.validity-container {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* Resumo da validade */
+
+.validity-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.validity-summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.validity-summary-card span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.validity-summary-card strong {
+    font-size: 30px;
+}
+
+/* Resumo de produtos vencidos */
+
+.validity-summary-card.expired {
+    border-left: 4px solid var(--danger);
+}
+
+.validity-summary-card.expired strong {
+    color: var(--danger);
+}
+
+/* Resumo de próximos vencimentos */
+
+.validity-summary-card.warning {
+    border-left: 4px solid var(--warning);
+}
+
+.validity-summary-card.warning strong {
+    color: var(--warning);
+}
+
+/* Lista de produtos */
+
+.validity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Cartão individual */
+
+.validity-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.validity-item:hover {
+    border-color: var(--green-main);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Informações principais */
+
+.validity-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.validity-info h3 {
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 5px;
+}
+
+/* Indicadores de situação */
+
+.validity-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.validity-status.expired {
+    color: var(--danger);
+    background: #FCEAEA;
+}
+
+.validity-status.warning {
+    color: var(--warning);
+    background: #FFF4DB;
+}
+
+/* Detalhes do produto */
+
+.validity-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+/* Responsividade da validade */
+
+@media (max-width: 500px) {
+
+    .validity-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .validity-summary-card {
+        padding: 17px;
+    }
+
+    .validity-item {
+        padding: 15px;
+    }
+
+    .validity-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .validity-info h3 {
+        font-size: 14px;
+    }
+
+    .validity-details {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+
 /* Responsividade */
 
 @media (max-width: 1050px) {
