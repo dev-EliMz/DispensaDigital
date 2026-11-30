@@ -21,6 +21,27 @@ document.addEventListener("DOMContentLoaded", () => {
     let categorias = [];
     let itemEmEdicao = null;
 
+    // EXIBIR NOTIFICAÇÃO
+    let temporizadorNotificacao;
+
+    function mostrarNotificacao(titulo, mensagem) {
+
+        const notificacao = document.getElementById("notificacao");
+        const tituloElemento = document.getElementById("notificacao-titulo");
+        const mensagemElemento = document.getElementById("notificacao-mensagem");
+
+        clearTimeout(temporizadorNotificacao);
+
+        tituloElemento.textContent = titulo;
+        mensagemElemento.textContent = mensagem;
+
+        notificacao.classList.add("active");
+
+        temporizadorNotificacao = setTimeout(() => {
+            notificacao.classList.remove("active");
+        }, 5000);
+    }
+
     function navegarPara(nomePagina) {
 
         const paginaSelecionada = document.getElementById(
@@ -334,6 +355,48 @@ document.addEventListener("DOMContentLoaded", () => {
         alert("Categoria cadastrada com sucesso!");
 
         fecharModalCategoria();
+        carregarDados();
+
+    });
+
+    // LISTA DE CATEGORIAS
+    const listaCategorias = document.getElementById("lista-categorias");
+
+    // EXCLUIR CATEGORIA
+    listaCategorias.addEventListener("click", event => {
+
+        const botao = event.target.closest(
+            'button[data-action="excluir-categoria"]'
+        );
+
+        if (!botao) {
+            return;
+        }
+
+        const id = botao.dataset.categoriaId;
+
+        const resposta = api.removerCategoria(id);
+
+        if (!resposta.success) {
+
+            const erro = resposta.error || "";
+
+            if (erro.toLowerCase().includes("associad")) {
+                mostrarNotificacao(
+                    "Não foi possível excluir a categoria",
+                    "Esta categoria possui itens associados. Remova ou altere esses itens antes de excluí-la."
+                );
+            } else {
+                mostrarNotificacao(
+                    "Erro ao excluir categoria",
+                    erro || "Ocorreu um erro inesperado."
+                );
+            }
+
+            return;
+        }
+
+
         carregarDados();
 
     });

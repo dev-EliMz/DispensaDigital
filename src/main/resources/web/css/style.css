@@ -575,3 +575,37 @@ h1 {
     gap: 10px;
     margin-top: 10px;
 }
+
+
+/* Notificações */
+.notification {
+    display: none;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    background: #fff1f0;
+    border: 1px solid #ffccc7;
+    border-left: 4px solid #d9363e;
+    border-radius: 8px;
+    color: #a8071a;
+}
+
+.notification.active {
+    display: flex;
+}
+
+.notification-icon {
+    font-size: 20px;
+}
+
+.notification-content strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.notification-content p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
