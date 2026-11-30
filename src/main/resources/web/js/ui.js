@@ -85,15 +85,16 @@ const ui = {
             });
         },
 
-    renderizarCategorias(categorias){
+
+    renderizarCategorias(categorias) {
         const lista = document.getElementById("lista-categorias");
 
         if (!categorias || categorias.length === 0) {
             lista.className = "empty-state";
             lista.innerHTML = `
-                <h3>Nenhuma categoria cadastrada</h3>
-                <p>Cadastre categorias para organizar seus produtos.</p>
-            `;
+            <h3>Nenhuma categoria cadastrada</h3>
+            <p>Cadastre categorias para organizar seus produtos.</p>
+        `;
             return;
         }
 
@@ -102,15 +103,38 @@ const ui = {
 
         categorias.forEach(categoria => {
             const elemento = document.createElement("article");
-
             elemento.className = "category-card";
 
             elemento.innerHTML = `
-                <div>
-                    <span class="category-icon">▦</span>
-                    <h3>${categoria.nome}</h3>
+            <div class="item-info">
+                <div class="item-header">
+                    <div class="category-info">
+                        <span class="category-icon">▦</span>
+                        <h3>${categoria.nome}</h3>
+                    </div>
+
+                    <div class="item-actions">
+                        <button
+                            class="edit-button"
+                            data-action="editar-categoria"
+                            data-categoria-id="${categoria.id}"
+                            title="Editar categoria"
+                            aria-label="Editar ${categoria.nome}">
+                            ✏️
+                        </button>
+
+                        <button
+                            class="delete-button"
+                            data-action="excluir-categoria"
+                            data-categoria-id="${categoria.id}"
+                            title="Excluir categoria"
+                            aria-label="Excluir ${categoria.nome}">
+                            🗑️
+                        </button>
+                    </div>
                 </div>
-            `;
+            </div>
+        `;
 
             lista.appendChild(elemento);
         });
