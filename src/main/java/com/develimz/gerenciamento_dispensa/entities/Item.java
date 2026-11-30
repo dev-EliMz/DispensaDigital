@@ -20,7 +20,7 @@ public class Item {
 		this(id, name, prazoValidade, unidadeMedida,
 				quantidadeMin, quantidade, categoria, true);
 
-		if (diasParaData(prazoValidade) <= 0) {
+		if (diasParaData(prazoValidade) < 0) {
 			throw new IllegalArgumentException(
 					"O prazo de validade informado já expirou."
 			);
@@ -48,12 +48,11 @@ public class Item {
 			);
 		}
 
-		if (quantidade <= 0) {
+		if (quantidade < 0 || (validarValidade && quantidade == 0)) {
 			throw new IllegalArgumentException(
-					"A quantidade inicial de um produto não pode ser zero."
+					"A quantidade do produto é inválida."
 			);
 		}
-
 		this.id = id;
 		this.name = name;
 		this.prazoValidade = prazoValidade;

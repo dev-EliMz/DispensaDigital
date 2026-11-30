@@ -863,3 +863,121 @@ h1 {
         font-size: 10px;
     }
 }
+
+
+/* Notificação de sucesso */
+.notification.success {
+    background: #E8F5E9;
+    border-color: #C8E6C9;
+    border-left-color: #2E7D32;
+    color: #1B5E20;
+}
+
+/* Ícone de sucesso */
+.notification.success .notification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    border: 2px solid #2E7D32;
+    border-radius: 50%;
+    color: #2E7D32;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+
+
+
+/* ========================================
+   CONSUMO
+======================================== */
+
+.consumo-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 600px;
+}
+
+.consumo-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.consumo-form label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.consumo-form input,
+.consumo-form select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.consumo-form input:focus,
+.consumo-form select:focus {
+    border-color: var(--green-main);
+    box-shadow: 0 0 0 3px rgba(40, 91, 73, 0.10);
+}
+
+.consumo-stock-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    background: var(--green-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.consumo-stock-info span {
+    color: var(--green-dark);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.consumo-stock-info strong {
+    color: var(--green-main);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.consumo-form .form-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 4px;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+    .consumo-form {
+        gap: 18px;
+    }
+
+    .consumo-stock-info {
+        padding: 14px;
+    }
+
+    .consumo-form .form-actions {
+        width: 100%;
+    }
+
+    .consumo-form .form-actions button {
+        width: 100%;
+    }
+}

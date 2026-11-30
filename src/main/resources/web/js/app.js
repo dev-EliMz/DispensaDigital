@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
         dashboard: "Visão geral",
         itens: "Meus itens",
         categorias: "Categorias",
-        validade: "Validade"
+        validade: "Validade",
+        consumo: "Consumo"
     };
 
     // ELEMENTOS DO CADASTRO DE ITEM
@@ -18,22 +19,35 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCancelarItem = document.getElementById("btn-cancelar-item");
     const selectCategoria = document.getElementById("item-categoria");
 
+    // ELEMENTOS DO CONSUMO
+    const formConsumo = document.getElementById("form-consumo");
+    const selectConsumoItem = document.getElementById("consumo-item");
+    const inputConsumoQuantidade = document.getElementById("consumo-quantidade");
+    const estoqueConsumoAtual = document.getElementById("consumo-estoque-atual");
+
     let categorias = [];
+    let itensDisponiveis = [];
     let itemEmEdicao = null;
 
     // EXIBIR NOTIFICAÇÃO
     let temporizadorNotificacao;
 
-    function mostrarNotificacao(titulo, mensagem) {
+    function mostrarNotificacao(titulo, mensagem, tipo = "error") {
 
         const notificacao = document.getElementById("notificacao");
         const tituloElemento = document.getElementById("notificacao-titulo");
         const mensagemElemento = document.getElementById("notificacao-mensagem");
+        const iconeElemento = notificacao.querySelector(".notification-icon");
 
         clearTimeout(temporizadorNotificacao);
 
         tituloElemento.textContent = titulo;
         mensagemElemento.textContent = mensagem;
+
+        notificacao.classList.remove("success", "error");
+        notificacao.classList.add(tipo);
+
+        iconeElemento.textContent = tipo === "success" ? "✓" : "⚠";
 
         notificacao.classList.add("active");
 
@@ -105,6 +119,114 @@ document.addEventListener("DOMContentLoaded", () => {
         return true;
     }
 
+    // ATUALIZA O ESTOQUE EXIBIDO NA TELA DE CONSUMO
+    function atualizarEstoqueConsumo() {
+
+        const idSelecionado = selectConsumoItem.value;
+
+        const itemSelecionado = itensDisponiveis.find(
+            item => String(item.id) === idSelecionado
+        );
+
+        if (!itemSelecionado) {
+            estoqueConsumoAtual.textContent = "Selecione um produto";
+            return;
+        }
+
+        const quantidade = itemSelecionado.estoque.quantidadeAtual;
+        const unidade = itemSelecionado.unidadeMedida;
+
+        estoqueConsumoAtual.textContent =
+            `${quantidade} ${unidade}`;
+    }
+
+    // CARREGA OS PRODUTOS NO SELETOR DE CONSUMO
+    function carregarItensConsumo(itens) {
+
+        itensDisponiveis = itens;
+
+        selectConsumoItem.innerHTML =
+            '<option value="">Selecione um produto</option>';
+
+        if (itens.length === 0) {
+            const option = document.createElement("option");
+
+            option.value = "";
+            option.textContent = "Nenhum produto cadastrado";
+            option.disabled = true;
+
+            selectConsumoItem.appendChild(option);
+
+            atualizarEstoqueConsumo();
+            return;
+        }
+
+        itens.forEach(item => {
+
+            const option = document.createElement("option");
+
+            option.value = item.id;
+
+            option.textContent =
+                `${item.name} — ${item.estoque.quantidadeAtual} ${item.unidadeMedida}`;
+
+            selectConsumoItem.appendChild(option);
+        });
+
+        atualizarEstoqueConsumo();
+    }
+
+    // ATUALIZA O ESTOQUE AO SELECIONAR UM PRODUTO
+    selectConsumoItem.addEventListener("change", () => {
+        atualizarEstoqueConsumo();
+    });
+
+    // REGISTRA O CONSUMO
+    formConsumo.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        const id = selectConsumoItem.value;
+        const quantidade = Number(inputConsumoQuantidade.value);
+
+        if (!id) {
+            mostrarNotificacao(
+                "Produto não selecionado",
+                "Selecione um produto para registrar o consumo."
+            );
+            return;
+        }
+
+        if (!Number.isInteger(quantidade) || quantidade <= 0) {
+            mostrarNotificacao(
+                "Quantidade inválida",
+                "Informe uma quantidade inteira maior que zero."
+            );
+            return;
+        }
+
+        const resposta = api.registrarSaida(id, quantidade);
+
+        if (!resposta.success) {
+            mostrarNotificacao(
+                "Não foi possível registrar o consumo",
+                resposta.error || "Ocorreu um erro ao atualizar o estoque."
+            );
+            return;
+        }
+
+        mostrarNotificacao(
+            "Consumo registrado",
+            "O estoque do produto foi atualizado com sucesso.",
+            "success"
+        );
+
+        formConsumo.reset();
+
+        carregarDados();
+
+    });
+
     // CARREGA OS DADOS DA APLICAÇÃO
     function carregarDados() {
 
@@ -134,6 +256,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // ATUALIZA OS CINCO ITENS MAIS RECENTES DO DASHBOARD
         ui.renderizarItensRecentes(itens);
+
+        // ATUALIZA OS PRODUTOS DISPONÍVEIS PARA CONSUMO
+        carregarItensConsumo(itens);
 
         // BUSCA OS ITENS VENCIDOS
         const respostaExpirados = api.listarExpirados();
